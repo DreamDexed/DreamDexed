@@ -860,15 +860,21 @@ void CUIMenu::ShowIPAddr(CUIMenu *pUIMenu, TMenuEvent Event)
 
 	CString IPString("-");
 	const CIPAddress &IPAddr = pUIMenu->m_pMiniDexed->GetNetworkIPAddress();
+	static int nScroll = 0;
 
 	if (IPAddr.IsSet())
 	{
 		IPAddr.Format(&IPString);
+
+		/* TODO make this scroll universal? */
+		int nNeedScroll = static_cast<int>(IPString.GetLength()) - (pUIMenu->m_pConfig->GetLCDColumns() - 2);
+		if (nNeedScroll > 0)
+			nScroll = nScroll ? 0 : nNeedScroll;
 	}
 
 	pUIMenu->m_pUI->DisplayWrite(pUIMenu->m_pParentMenu[pUIMenu->m_nCurrentMenuItem].Name,
 				     pUIMenu->m_pCurrentMenu[pUIMenu->m_nCurrentSelection].Name,
-				     IPString.c_str(),
+				     IPString.c_str() + nScroll,
 				     pUIMenu->m_nCurrentSelection > 0, !!pUIMenu->m_pCurrentMenu[pUIMenu->m_nCurrentSelection + 1].Name);
 
 	static TKernelTimerHandle timer = 0;
